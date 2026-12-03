@@ -1,11 +1,18 @@
 """Thin Streamlit entry point composed from focused dashboard modules."""
 
 import os
+import sys
 from datetime import date
+from pathlib import Path
 
 import plotly.express as px
 import streamlit as st
 import streamlit.components.v1 as components
+
+# Community Cloud runs ``app.py`` from the repository root rather than an
+# editable development environment, so expose the repository's src-layout
+# package before importing dashboard modules.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from law_firm_dashboard.collaboration import build_graph, figure
 from law_firm_dashboard.data import PRACTICES, load_demo_data
