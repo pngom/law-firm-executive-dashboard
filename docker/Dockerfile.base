@@ -1,0 +1,5 @@
+FROM python:3.12.8-slim-bookworm
+RUN apt-get update && apt-get install --no-install-recommends -y curl tini && rm -rf /var/lib/apt/lists/* && useradd --create-home --shell /bin/bash appuser
+WORKDIR /workspace
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+USER appuser

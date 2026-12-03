@@ -1,0 +1,14 @@
+services:
+  app:
+    image: law-firm-dashboard-dev:0.1.0
+    build: {context: ., dockerfile: docker/Dockerfile.dev, args: {BASE_IMAGE: law-firm-dashboard-base:0.1.0}}
+    volumes: [".:/workspace:cached"]
+    command: sleep infinity
+    environment: {PYTHONPATH: /workspace/src}
+    depends_on: {database: {condition: service_healthy}}
+  database:
+    image: postgres:16.6-alpine
+    environment: {POSTGRES_DB: dashboard, POSTGRES_USER: dashboard, POSTGRES_PASSWORD: dashboard}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U dashboard -d dashboard"], interval: 5s, timeout: 3s, retries: 12}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+volumes: {postgres_data: {}}

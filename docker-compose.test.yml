@@ -1,0 +1,10 @@
+services:
+  dashboard:
+    build: {context: ., dockerfile: docker/Dockerfile.runtime}
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"], interval: 5s, timeout: 3s, retries: 15}
+  tests:
+    image: law-firm-dashboard-dev:0.1.0
+    environment: {PYTHONPATH: /workspace/src, DASHBOARD_URL: http://dashboard:8501}
+    volumes: [".:/workspace:ro"]
+    depends_on: {dashboard: {condition: service_healthy}}
+    command: pytest tests/integration -q

@@ -1,0 +1,18 @@
+name: Build scan test
+on: [pull_request, push]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest tests/unit -q
+      - run: bash scripts/build-images.sh
+      - uses: aquasecurity/trivy-action@0.30.0
+        with: {image-ref: law-firm-dashboard:0.1.0, severity: CRITICAL,HIGH, exit-code: '1'}
+      - run: docker compose -f docker-compose.test.yml up --abort-on-container-exit --exit-code-from tests
+      - if: always()
+        run: docker compose -f docker-compose.test.yml down -v

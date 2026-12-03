@@ -1,0 +1,8 @@
+ARG BASE_IMAGE=law-firm-dashboard-base:0.1.0
+FROM ${BASE_IMAGE}
+USER root
+COPY requirements.txt requirements-dev.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt
+USER appuser
+WORKDIR /workspace
+CMD ["sleep", "infinity"]
